@@ -89,6 +89,7 @@ void setup() {
   server.on("/data", HTTP_GET, handleData); // Returns current data as JSON
   server.on("/log", HTTP_GET, handleLog);   // Downloads the CSV log file
   server.on("/log_old", HTTP_GET, handleLogOld); // Downloads the backup log
+  server.on("/manual", HTTP_GET, handleManual);
   server.begin();
 }
 
@@ -230,6 +231,35 @@ void handleRoot() {
   html += "<div class='card'><h3>Energy</h3><h2 id='e'>-- kWh</h2></div>";
   html += "<br><br><a href=\"/log\">Download Historical Log (CSV)</a>";
   html += "<br><br><a href=\"/log\">Download Current Log</a> | <a href=\"/log_old\">Download Old Log</a>";
+  html += "</body></html>";
+  
+  server.send(200, "text/html", html);
+}
+
+void handleManual() {
+  String html = "<!DOCTYPE html><html><head><title>User Manual</title>";
+  html += "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">";
+  html += "<style>body{font-family:Arial; padding:20px; max-width:800px; margin:0 auto; line-height:1.6;} .nav{text-align:center; margin-bottom:30px; font-size:1.2rem;} .nav a{text-decoration:none; color:#0056b3; font-weight:bold; margin:0 15px;} h3{color:#333;} </style>";
+  html += "</head><body>";
+  
+  // Navigation
+  html += "<div class='nav'><a href='/'>Live Dashboard</a> | <a href='/manual'>User Manual</a></div>";
+  
+  html += "<h1>Device Operation Manual</h1>";
+  html += "<p>This page explains how the backend logic of your Smart Power Monitor works.</p>";
+  
+  html += "<h3>1. Automatic Data Logging</h3>";
+  html += "<ul>";
+  html += "<li>To protect the NodeMCU's flash memory from burning out, data is saved every <b>5 minutes</b> instead of continuously.</li>";
+  html += "<li><b>File Rotation:</b> Log files are limited to ~500KB. Once a file gets full, the system automatically renames it to a backup file and starts a fresh one. This ensures it runs forever without crashing.</li>";
+  html += "</ul>";
+
+  html += "<h3>2. Hardware Button (Pin D3)</h3>";
+  html += "<ul>";
+  html += "<li><b>Short Press:</b> Wakes up the OLED screen. The screen turns off automatically after 60 seconds to prevent OLED burn-in.</li>";
+  html += "<li><b>Long Press (3+ Seconds):</b> Hard resets the network settings. The screen will say 'Resetting WiFi'. You can then connect your phone to the <b>PZEM-Setup</b> WiFi network to enter new credentials.</li>";
+  html += "</ul>";
+
   html += "</body></html>";
   
   server.send(200, "text/html", html);
